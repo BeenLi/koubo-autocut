@@ -1,0 +1,138 @@
+<h1 align="center">koubo-autocut</h1>
+
+<p align="center"><b>简体中文</b> | <a href="README.en.md">English</a></p>
+
+<p align="center">
+  <b>把一条对着镜头说英语的口播原片，剪成可以直接发布的成片。</b><br>
+  剪掉停顿、uh / um 和说了一半重来的地方，配一段很轻的 BGM，烧录中英双语字幕。<br>
+  你只需要录、确认几个专有名词、听一遍成片。
+</p>
+
+<p align="center">
+  <img alt="macOS / Linux" src="https://img.shields.io/badge/macOS%20%2F%20Linux-111111?style=flat-square">
+  <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
+  <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-libass-007808?style=flat-square">
+  <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
+  <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
+  <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
+</p>
+
+---
+
+## 它是怎么工作的
+
+多数自动剪辑工具在**时间轴**上找静音然后删掉。这样能去掉停顿，但去不掉 "to talk… to tell you" 这种说了一半重来的地方，因为那里并不安静。
+
+koubo-autocut 在**词**上做决定：
+
+1. 本地语音识别给出每个词和它的开始时间，uh / um 也原样写出来。
+2. Claude 读词表，判断哪些词留、哪些词剪，同时写出每一行的英文字幕和中文翻译。这份清单就是 `edit.json`。
+3. 脚本把「保留的词」换算成剪切点。时间戳只用来定位，真正下刀的位置是到波形里找的静音，并对齐到帧。
+4. 画面、人声、字幕都从同一份清单推出来，所以天然对齐；想改哪里，改清单里的一行再重跑就行。
+
+```
+原片 ─→ 转写 ─→ 词表 ─→ Claude 写 edit.json ─→ 剪切点 ─┬─→ 人声 ─→ 混音 ─┐
+                                                        ├─→ 字幕 ────────┼─→ 成片
+                                                        └─→ 选帧 + 推近 ──┘
+```
+
+## 工作流
+
+| 步骤 | 做什么 | 产出（`_koubo/` 下） |
+|:--|:--|:--|
+| **0&nbsp;提需求**<br><sub>你</sub> | 原片路径、成片放哪、BGM 用自己的还是合成 | — |
+| **1&nbsp;转写**<br><sub>`transcribe.py`</sub> | 本地识别，带词级时间戳，保留 uh / um | `words.json` |
+| **2&nbsp;编辑清单**<br><sub>Claude</sub> | 决定保留哪些词，写英文字幕和中文翻译 | `edit.json` |
+| **3&nbsp;剪切点**<br><sub>`plan.py`</sub> | 到波形里找词头词尾，对齐到帧；切出人声、生成字幕 | `plan.json` `voice.wav` `subs.ass` |
+| **3.5&nbsp;自检**<br><sub>`check.py`</sub> | 把剪好的人声再识别一遍，对照有没有切掉词、漏剪 uh | 差异表 |
+| **4&nbsp;BGM**<br><sub>`bgm.py`</sub> | 可选：合成一段原创的轻柔垫乐，没有版权问题 | `bgm.wav` |
+| **5&nbsp;混音**<br><sub>`mix.py`</sub> | 人声定到 -16 LUFS，音乐压在人声下 21 dB | `mix.m4a` |
+| **6&nbsp;渲染**<br><sub>`render.py`</sub> | 选帧、每句轻微推近遮掩跳剪、烧字幕、合音频 | 成片 mp4 |
+| **7&nbsp;确认**<br><sub>你</sub> | 听一遍，确认专有名词，要调就说 | — |
+
+## 安装
+
+需要 [uv](https://docs.astral.sh/uv/) 和带 libass 的 ffmpeg（macOS：`brew install uv ffmpeg`）。Python 依赖写在每个脚本头里，第一次运行自动装。
+
+```bash
+# 方式一：npx skills
+npx skills add BeenLi/koubo-autocut -a claude-code
+
+# 方式二：Claude Code 插件市场
+/plugin marketplace add BeenLi/koubo-autocut
+/plugin install koubo-autocut@koubo-autocut
+
+# 方式三：克隆后软链（方便自己改）
+git clone https://github.com/BeenLi/koubo-autocut.git
+ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
+```
+
+第一次转写会下载约 480MB 的语音识别模型到 `~/.cache/koubo-autocut/`，之后全程离线。
+
+## 使用
+
+在 Claude Code 里说：
+
+> 帮我剪这条口播：~/Videos/vlog02/原片/原片.MOV，成片放到旁边的「成片」文件夹，BGM 你来配。
+
+Claude 会依次跑完上面的步骤，最后告诉你成片在哪、从多长剪到多长，并列出它听不准的专有名词（人名、学校、平台名）请你确认。
+
+想自己一步步跑也可以：
+
+```bash
+S=skills/koubo-autocut/scripts
+uv run --script $S/transcribe.py 原片.MOV          # 打印带编号的词表
+# 写 原片旁边的 _koubo/edit.json
+uv run --script $S/plan.py 原片.MOV
+uv run --script $S/check.py --work _koubo
+uv run --script $S/bgm.py --work _koubo
+uv run --script $S/mix.py --work _koubo
+uv run --script $S/render.py --work _koubo --out 成片.mp4
+```
+
+### edit.json 长什么样
+
+```json
+[
+  {"w": [[6, 8], [11, 13]], "en": "I'm excited to tell you that", "zh": "我很兴奋地告诉大家"},
+  {"w": [[14, 21]],         "en": "I'm starting a brand new channel.", "zh": "我要开一个全新的频道"}
+]
+```
+
+每一项是一行字幕。`w` 是保留的词编号区间，没列进去的词被剪掉。上面第一行跳过了 9、10 两个词，也就是说了一半的 "to talk"。
+以 `. ? !` 结尾的行表示一句话说完：句间会多留一口气，镜头也在这里切换推近。
+
+### 常调的几样
+
+| 想要 | 怎么调 |
+|:--|:--|
+| 音乐更轻 / 更响 | `mix.py --gap 26` / `--gap 16`，再 `render.py --join-only` |
+| 用自己的曲子 | `mix.py --music 曲子.mp3` |
+| 不要音乐 | `mix.py --no-music` |
+| 节奏更松弛 / 更紧凑 | `plan.py --max-pause 0.7` / `0.3` |
+| 不要镜头推近 | `plan.py --zoom 1` |
+| 字幕大小、位置、字体 | `plan.py --en-size 72 --zh-size 60 --margin-v 500 --font "PingFang SC"` |
+| 横屏 | 自动识别；也可以 `plan.py --size 1920x1080` |
+
+## 已知的限制
+
+- 目前只做英语口播（识别模型是英语的）。
+- 个别紧紧粘在词上的 uh 剪不干净。
+- HDR 原片没有做色调映射，会提示你先导出 SDR 版本。
+- Claude 听不到声音：BGM 的质感、剪切处顺不顺，需要你自己听一遍。
+
+背后的原因和踩过的坑见 [`references/pitfalls.md`](skills/koubo-autocut/references/pitfalls.md)。
+
+## 开发
+
+```bash
+./run_tests.sh        # 不需要语音识别模型；本机有 ffmpeg 时多跑一条端到端
+```
+
+## 相关项目
+
+[jianying-autocut](https://github.com/BeenLi/jianying-autocut)：把一整个文件夹的旅行 / vlog 素材按故事剪成剪映草稿。它管「从一堆素材里讲一个故事」，koubo-autocut 管「把一条对镜头讲话的视频剪干净」。
+
+## 许可
+
+MIT
