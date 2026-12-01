@@ -45,21 +45,21 @@ Most auto-editors look for silence on the **timeline** and delete it, which only
 koubo-autocut decides on **words** instead:
 
 1. **Parakeet TDT 0.6B v2** turns speech into a word list locally: every word with its start time, fillers included.
-2. Claude reads the word list, decides which words stay, and writes each subtitle line in English with a Chinese translation. That list is `edit.json`.
+2. Your AI agent (Claude Code, Codex, …) reads the word list, decides which words stay, and writes each subtitle line in English with a Chinese translation. That list is `edit.json`.
 3. A script turns "kept words" into cut points. Timestamps only locate the word; the actual cut lands in the nearest silence found in the waveform, snapped to a frame.
 4. Picture, voice and subtitles are all derived from that one list, so they stay aligned. To change something, edit one line and rerun.
 
 ## Workflow
 
 <p align="center">
-  <img alt="koubo-autocut workflow: raw take → local speech recognition produces a word list → Claude writes the edit list → scripts place the cuts → self-check by re-listening, loop back if needed → music and mix → render with burned-in subtitles → final cut" src="docs/workflow.en.png" width="100%">
+  <img alt="koubo-autocut workflow: raw take → local speech recognition produces a word list → the agent writes the edit list → scripts place the cuts → self-check by re-listening, loop back if needed → music and mix → render with burned-in subtitles → final cut" src="docs/workflow.en.png" width="100%">
 </p>
 
 | Step | What happens | Output (in `_koubo/`) |
 |:--|:--|:--|
 | **0&nbsp;Brief**<br><sub>you</sub> | Source path, where the result goes, your own music or a generated bed | — |
 | **1&nbsp;Transcribe**<br><sub>`transcribe.py`</sub> | Parakeet TDT 0.6B v2 running locally (via sherpa-onnx), word timestamps, keeps "uh / um" | `words.json` |
-| **2&nbsp;Edit list**<br><sub>Claude</sub> | Chooses the words to keep, writes EN subtitles and ZH translation | `edit.json` |
+| **2&nbsp;Edit list**<br><sub>agent</sub> | Chooses the words to keep, writes EN subtitles and ZH translation | `edit.json` |
 | **3&nbsp;Cut points**<br><sub>`plan.py`</sub> | Finds word edges in the waveform, snaps to frames; cuts the voice, writes subtitles | `plan.json` `voice.wav` `subs.ass` |
 | **3.5&nbsp;Self-check**<br><sub>`check.py`</sub> | Re-transcribes the cut voice and diffs it against the intended words | diff table |
 | **4&nbsp;Music**<br><sub>`bgm.py`</sub> | Optional: synthesizes an original soft bed, so there is no licensing question | `bgm.wav` |
@@ -72,39 +72,33 @@ koubo-autocut decides on **words** instead:
 Requires [uv](https://docs.astral.sh/uv/) and an ffmpeg build with libass (macOS: `brew install uv ffmpeg`). Python dependencies are declared in each script header and installed on first run.
 
 ```bash
-# Option 1: npx skills
+# Claude Code
 npx skills add BeenLi/koubo-autocut -a claude-code
 
-# Option 2: Claude Code plugin marketplace
-/plugin marketplace add BeenLi/koubo-autocut
-/plugin install koubo-autocut@koubo-autocut
+# Codex (into .agents/skills/ in the current project; add -g for global)
+npx skills add BeenLi/koubo-autocut -a codex
 
-# Option 3: clone and symlink (easiest to hack on)
+# Other agents (Cursor, Gemini CLI, …): pass their name to -a
+
+# To hack on it: clone, then symlink skills/koubo-autocut into your agent's skills directory
 git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
 
-### Using it with Codex and other agents
+Claude Code users can also use the plugin marketplace: `/plugin marketplace add BeenLi/koubo-autocut`, then `/plugin install koubo-autocut@koubo-autocut`.
 
-Nothing here depends on Claude specifically: `SKILL.md` is the common Agent Skills format, the scripts are plain Python plus ffmpeg, and speech recognition runs locally. Wherever this README says "Claude", read it as your agent.
-
-```bash
-npx skills add BeenLi/koubo-autocut -a codex      # into .agents/skills/koubo-autocut in the current project
-npx skills add BeenLi/koubo-autocut -a codex -g   # global
-```
-
-`npx skills add` also targets Cursor, Gemini CLI and others via `-a`. Only the plugin-marketplace route is specific to Claude Code.
-Which words to cut and how the Chinese reads are the model's judgment, so results vary by model. So far the full pipeline has only been run with Claude.
+Nothing here depends on one vendor's model: `SKILL.md` is the common Agent Skills format, the scripts are plain Python plus ffmpeg, and speech recognition runs locally.
+Which words to cut and how the Chinese reads are the judgment of the model behind your agent, so results vary by model.
 
 The first transcription downloads Parakeet TDT 0.6B v2 (int8-quantized, about 480 MB) to `~/.cache/koubo-autocut/`. After that everything runs offline. A 4-minute video transcribes in well under a minute on an ordinary CPU.
 
 ## Usage
 
-In Claude Code:
+In Claude Code or Codex:
 
 > Edit this talking-head video: ~/Videos/vlog02/raw.MOV. Put the result next to it and pick the music yourself.
 
-Claude runs the steps above, then tells you where the result is, how much was cut, and which proper nouns it could not hear clearly.
+The agent runs the steps above, then tells you where the result is, how much was cut, and which proper nouns it could not hear clearly.
 
 Or run it by hand:
 
@@ -151,7 +145,7 @@ Subtitles use the bundled Noto Sans SC Bold ([SIL OFL](skills/koubo-autocut/asse
 - English speech only for now (the ASR model is English).
 - A filler glued tightly onto a word sometimes survives.
 - HDR sources are not tone-mapped; the script tells you to export an SDR copy first.
-- Claude cannot hear. Whether the music feels right and the cuts sound smooth is for you to judge.
+- The agent cannot hear. Whether the music feels right and the cuts sound smooth is for you to judge.
 
 The reasons behind the design are in [`references/pitfalls.md`](skills/koubo-autocut/references/pitfalls.md) (Chinese).
 

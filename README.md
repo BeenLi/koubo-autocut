@@ -43,7 +43,7 @@
 koubo-autocut 在**词**上做决定：
 
 1. **Parakeet TDT 0.6B v2** 在本地把语音转成词表：每个词带开始时间，uh / um 也原样写出来。
-2. Claude 读词表，判断哪些词留、哪些词剪，同时写出每一行的英文字幕和中文翻译。这份清单就是 `edit.json`。
+2. 你的 AI agent（Claude Code、Codex 等）读词表，判断哪些词留、哪些词剪，同时写出每一行的英文字幕和中文翻译。这份清单就是 `edit.json`。
 3. 脚本把「保留的词」换算成剪切点。时间戳只用来定位，真正下刀的位置是到波形里找的静音，并对齐到帧。
 4. 画面、人声、字幕都从同一份清单推出来，所以天然对齐；想改哪里，改清单里的一行再重跑就行。
 
@@ -51,14 +51,14 @@ koubo-autocut 在**词**上做决定：
 ## 工作流
 
 <p align="center">
-  <img alt="koubo-autocut 工作流：原片 → 本地语音识别转写成词表 → Claude 写编辑清单 → 脚本算剪切点 → 再听一遍自检，有出入回去改清单 → BGM 和混音 → 渲染烧字幕 → 成片" src="docs/workflow.png" width="100%">
+  <img alt="koubo-autocut 工作流：原片 → 本地语音识别转写成词表 → agent 写编辑清单 → 脚本算剪切点 → 再听一遍自检，有出入回去改清单 → BGM 和混音 → 渲染烧字幕 → 成片" src="docs/workflow.png" width="100%">
 </p>
 
 | 步骤 | 做什么 | 产出（`_koubo/` 下） |
 |:--|:--|:--|
 | **0&nbsp;提需求**<br><sub>你</sub> | 原片路径、成片放哪、BGM 用自己的还是合成 | — |
 | **1&nbsp;转写**<br><sub>`transcribe.py`</sub> | Parakeet TDT 0.6B v2 本地识别（经 sherpa-onnx），带词级时间戳，保留 uh / um | `words.json` |
-| **2&nbsp;编辑清单**<br><sub>Claude</sub> | 决定保留哪些词，写英文字幕和中文翻译 | `edit.json` |
+| **2&nbsp;编辑清单**<br><sub>agent</sub> | 决定保留哪些词，写英文字幕和中文翻译 | `edit.json` |
 | **3&nbsp;剪切点**<br><sub>`plan.py`</sub> | 到波形里找词头词尾，对齐到帧；切出人声、生成字幕 | `plan.json` `voice.wav` `subs.ass` |
 | **3.5&nbsp;自检**<br><sub>`check.py`</sub> | 把剪好的人声再识别一遍，对照有没有切掉词、漏剪 uh | 差异表 |
 | **4&nbsp;BGM**<br><sub>`bgm.py`</sub> | 可选：合成一段原创的轻柔垫乐，没有版权问题 | `bgm.wav` |
@@ -71,39 +71,33 @@ koubo-autocut 在**词**上做决定：
 需要 [uv](https://docs.astral.sh/uv/) 和带 libass 的 ffmpeg（macOS：`brew install uv ffmpeg`）。Python 依赖写在每个脚本头里，第一次运行自动装。
 
 ```bash
-# 方式一：npx skills
+# Claude Code
 npx skills add BeenLi/koubo-autocut -a claude-code
 
-# 方式二：Claude Code 插件市场
-/plugin marketplace add BeenLi/koubo-autocut
-/plugin install koubo-autocut@koubo-autocut
+# Codex（装到当前项目的 .agents/skills/；加 -g 装到全局）
+npx skills add BeenLi/koubo-autocut -a codex
 
-# 方式三：克隆后软链（方便自己改）
+# 其他 agent（Cursor、Gemini CLI …）：-a 换成对应的名字
+
+# 想自己改代码：克隆后把 skills/koubo-autocut 软链到你的 agent 的 skills 目录
 git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
 
-### 在 Codex 等其他 agent 里使用
+Claude Code 用户也可以走插件市场：`/plugin marketplace add BeenLi/koubo-autocut`，再 `/plugin install koubo-autocut@koubo-autocut`。
 
-这个 skill 不依赖 Claude 独有的能力：`SKILL.md` 是通用的 Agent Skills 格式，脚本是普通的 Python 加 ffmpeg，语音识别在本地。下文说“Claude”的地方，换成你用的 agent 即可。
-
-```bash
-npx skills add BeenLi/koubo-autocut -a codex      # 装到当前项目的 .agents/skills/koubo-autocut
-npx skills add BeenLi/koubo-autocut -a codex -g   # 装到全局
-```
-
-`npx skills add` 还支持 Cursor、Gemini CLI 等，用 `-a` 指定。只有“插件市场”那种装法是 Claude Code 专用的。
-剪哪些词、中文怎么译由模型判断，换一个模型结果会有差别；目前只在 Claude 上完整跑过。
+这个 skill 不依赖某一家的模型：`SKILL.md` 是通用的 Agent Skills 格式，脚本是普通的 Python 加 ffmpeg，语音识别在本地。
+剪哪些词、中文怎么译由 agent 背后的模型判断，所以换一个模型，剪法和译文会有差别。
 
 第一次转写会下载 Parakeet TDT 0.6B v2（int8 量化版，约 480MB）到 `~/.cache/koubo-autocut/`，之后全程离线。4 分钟的视频在普通 CPU 上十几秒转完。
 
 ## 使用
 
-在 Claude Code 里说：
+在 Claude Code 或 Codex 里说：
 
 > 帮我剪这条口播：~/Videos/vlog02/原片/原片.MOV，成片放到旁边的「成片」文件夹，BGM 你来配。
 
-Claude 会依次跑完上面的步骤，最后告诉你成片在哪、从多长剪到多长，并列出它听不准的专有名词（人名、学校、平台名）请你确认。
+agent 会依次跑完上面的步骤，最后告诉你成片在哪、从多长剪到多长，并列出它听不准的专有名词（人名、学校、平台名）请你确认。
 
 想自己一步步跑也可以：
 
@@ -150,7 +144,7 @@ uv run --script $S/render.py --work _koubo --out 成片.mp4
 - 目前只做英语口播（识别模型是英语的）。
 - 个别紧紧粘在词上的 uh 剪不干净。
 - HDR 原片没有做色调映射，会提示你先导出 SDR 版本。
-- Claude 听不到声音：BGM 的质感、剪切处顺不顺，需要你自己听一遍。
+- agent 听不到声音：BGM 的质感、剪切处顺不顺，需要你自己听一遍。
 
 背后的原因和踩过的坑见 [`references/pitfalls.md`](skills/koubo-autocut/references/pitfalls.md)。
 

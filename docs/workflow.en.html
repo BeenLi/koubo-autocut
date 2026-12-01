@@ -31,7 +31,7 @@
     <div class="diagram-container">
     <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wt wd">
       <title id="wt">koubo-autocut workflow · Swimlane</title>
-      <desc id="wd">Swimlane: you provide the raw take; local speech recognition produces a word list with timestamps; Claude reads it and writes the edit list (which words to keep, English and Chinese subtitle lines); local scripts find silences in the waveform to place the cuts, then re-transcribe the cut voice as a self-check and loop back to the edit list if something is off; then music and mix, render with burned-in subtitles, and you listen once and confirm proper nouns. Video and audio never leave your machine; Claude only reads the word list.</desc>
+      <desc id="wd">Swimlane: you provide the raw take; local speech recognition produces a word list with timestamps; the agent (Claude Code, Codex, …) reads it and writes the edit list (which words to keep, English and Chinese subtitle lines); local scripts find silences in the waveform to place the cuts, then re-transcribe the cut voice as a self-check and loop back to the edit list if something is off; then music and mix, render with burned-in subtitles, and you listen once and confirm proper nouns. Video and audio never leave your machine; the agent only reads the word list.</desc>
       <defs>
         <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
         <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
@@ -117,7 +117,7 @@
       <text x="362" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">Data / hand-off</text>
       <line x1="488" y1="681" x2="516" y2="681" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-accent)"/>
       <text x="524" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">Self-check found a problem: fix the list</text>
-      <text x="800" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">Video and audio stay on your machine; Claude only reads the word list</text>
+      <text x="800" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">Video and audio stay on your machine; the agent only reads the word list</text>
     </svg>
     </div>
   </div>

@@ -31,7 +31,7 @@
     <div class="diagram-container">
     <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wt wd">
       <title id="wt">koubo-autocut 工作流 · Swimlane</title>
-      <desc id="wd">泳道图：你提供口播原片，本地语音识别转写出带时间戳的词表，Claude 读词表写编辑清单（保留哪些词、英文和中文字幕），本地脚本到波形里找静音算出剪切点，再把剪好的人声重新识别一遍做自检，有出入就回到编辑清单修改；然后配 BGM 混音、渲染烧录字幕，得到成片，你听一遍并确认专有名词。原片和声音不离开本机，Claude 只读词表。</desc>
+      <desc id="wd">泳道图：你提供口播原片，本地语音识别转写出带时间戳的词表，agent（Claude Code、Codex 等）读词表写编辑清单（保留哪些词、英文和中文字幕），本地脚本到波形里找静音算出剪切点，再把剪好的人声重新识别一遍做自检，有出入就回到编辑清单修改；然后配 BGM 混音、渲染烧录字幕，得到成片，你听一遍并确认专有名词。原片和声音不离开本机，agent 只读词表。</desc>
       <defs>
         <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
         <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
@@ -117,7 +117,7 @@
       <text x="388" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">数据 / 交接</text>
       <line x1="524" y1="681" x2="552" y2="681" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-accent)"/>
       <text x="560" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">自检发现问题，回去改清单</text>
-      <text x="800" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">原片和声音不离开本机；Claude 只读词表</text>
+      <text x="800" y="686" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif">原片和声音不离开本机；agent 只读词表</text>
     </svg>
     </div>
   </div>
