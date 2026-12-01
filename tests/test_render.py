@@ -44,6 +44,7 @@ def test_commands_seek_to_each_chunk():
     assert args[args.index("-filter_complex") + 1] == cmds[1][0]        # 滤镜内联：新旧 ffmpeg 都认
     assert "-filter_complex_script" not in args
     assert join_args(2, "mix.m4a", "/o/x.mp4")[-1] == "/o/x.mp4"
+    assert "-shortest" not in join_args(2, "mix.m4a", "/o/x.mp4")          # 会丢最后一帧
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="需要 ffmpeg")
@@ -68,6 +69,9 @@ def test_end_to_end_lengths_match(tmp_path):
     run("render.py", "--work", str(work), "--out", str(out), "--chunk-span", "4", "--preset", "ultrafast")
     j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-of", "json", "-show_entries", "stream=codec_type,duration,width",
                                    str(out)], capture_output=True, text=True, check=True).stdout)
+    frames = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                             "stream=nb_read_packets", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+    assert int(frames.strip().strip(",")) == sum(b - a for a, b in plan["segments"])   # 一帧不多一帧不少
     dur = {s["codec_type"]: float(s["duration"]) for s in j["streams"]}
     assert (work / "fonts" / "NotoSansSC-Bold.ttf").exists()               # 自带字体被带进工作目录
     assert dur["video"] == pytest.approx(plan["out_seconds"], abs=0.04)

@@ -78,8 +78,9 @@ def commands(plan, span, crf=20, preset="fast", fontsdir=None):
 
 
 def join_args(n, audio, out):
+    """不加 -shortest：AAC 音轨常比画面短几毫秒，加了会把最后一帧画面丢掉。"""
     return ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", "list.txt", "-i", audio,
-            "-map", "0:v", "-map", "1:a", "-c", "copy", "-shortest", "-movflags", "+faststart", out]
+            "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", out]
 
 
 def main():
