@@ -9,9 +9,15 @@
 </p>
 
 <p align="center">
+  Speech recognition is <b>NVIDIA Parakeet TDT 0.6B v2</b>: a 600M-parameter English model, about 480 MB, <b>running entirely on your own machine</b>.<br>
+  It returns a timestamp for every word and writes "uh / um" as spoken. The whole edit is built on those two things. Nothing is uploaded, no API key, no cost.
+</p>
+
+<p align="center">
   <img alt="macOS / Linux" src="https://img.shields.io/badge/macOS%20%2F%20Linux-111111?style=flat-square">
   <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-libass-007808?style=flat-square">
+  <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
   <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
@@ -27,17 +33,21 @@ Most auto-editors look for silence on the **timeline** and delete it. That remov
 
 koubo-autocut decides on **words** instead:
 
-1. Local speech recognition returns every word with its start time, fillers included.
+1. **Parakeet TDT 0.6B v2** turns speech into a word list locally: every word with its start time, fillers included.
 2. Claude reads the word list, decides which words stay, and writes each subtitle line in English with a Chinese translation. That list is `edit.json`.
 3. A script turns "kept words" into cut points. Timestamps only locate the word; the actual cut lands in the nearest silence found in the waveform, snapped to a frame.
 4. Picture, voice and subtitles are all derived from that one list, so they stay aligned. To change something, edit one line and rerun.
 
 ## Workflow
 
+<p align="center">
+  <img alt="koubo-autocut workflow: raw take → local speech recognition produces a word list → Claude writes the edit list → scripts place the cuts → self-check by re-listening, loop back if needed → music and mix → render with burned-in subtitles → final cut" src="docs/workflow.en.png" width="100%">
+</p>
+
 | Step | What happens | Output (in `_koubo/`) |
 |:--|:--|:--|
 | **0&nbsp;Brief**<br><sub>you</sub> | Source path, where the result goes, your own music or a generated bed | — |
-| **1&nbsp;Transcribe**<br><sub>`transcribe.py`</sub> | Local ASR with word timestamps; keeps "uh / um" | `words.json` |
+| **1&nbsp;Transcribe**<br><sub>`transcribe.py`</sub> | Parakeet TDT 0.6B v2 running locally (via sherpa-onnx), word timestamps, keeps "uh / um" | `words.json` |
 | **2&nbsp;Edit list**<br><sub>Claude</sub> | Chooses the words to keep, writes EN subtitles and ZH translation | `edit.json` |
 | **3&nbsp;Cut points**<br><sub>`plan.py`</sub> | Finds word edges in the waveform, snaps to frames; cuts the voice, writes subtitles | `plan.json` `voice.wav` `subs.ass` |
 | **3.5&nbsp;Self-check**<br><sub>`check.py`</sub> | Re-transcribes the cut voice and diffs it against the intended words | diff table |
@@ -63,7 +73,7 @@ git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
 
-The first transcription downloads a speech model of about 480 MB to `~/.cache/koubo-autocut/`. After that everything runs offline.
+The first transcription downloads Parakeet TDT 0.6B v2 (int8-quantized, about 480 MB) to `~/.cache/koubo-autocut/`. After that everything runs offline. A 4-minute video transcribes in well under a minute on an ordinary CPU.
 
 ## Usage
 

@@ -9,9 +9,15 @@
 </p>
 
 <p align="center">
+  听写用的是 <b>NVIDIA Parakeet TDT 0.6B v2</b>：6 亿参数的英语语音识别模型，约 480MB，<b>完全在你自己的电脑上运行</b>。<br>
+  它给出每个词的时间戳，并且把 uh / um 原样写出来，这两点是整个剪辑流程的基础。声音不上传，不需要 API 密钥，不花钱。
+</p>
+
+<p align="center">
   <img alt="macOS / Linux" src="https://img.shields.io/badge/macOS%20%2F%20Linux-111111?style=flat-square">
   <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-libass-007808?style=flat-square">
+  <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
   <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
@@ -25,23 +31,22 @@
 
 koubo-autocut 在**词**上做决定：
 
-1. 本地语音识别给出每个词和它的开始时间，uh / um 也原样写出来。
+1. **Parakeet TDT 0.6B v2** 在本地把语音转成词表：每个词带开始时间，uh / um 也原样写出来。
 2. Claude 读词表，判断哪些词留、哪些词剪，同时写出每一行的英文字幕和中文翻译。这份清单就是 `edit.json`。
 3. 脚本把「保留的词」换算成剪切点。时间戳只用来定位，真正下刀的位置是到波形里找的静音，并对齐到帧。
 4. 画面、人声、字幕都从同一份清单推出来，所以天然对齐；想改哪里，改清单里的一行再重跑就行。
 
-```
-原片 ─→ 转写 ─→ 词表 ─→ Claude 写 edit.json ─→ 剪切点 ─┬─→ 人声 ─→ 混音 ─┐
-                                                        ├─→ 字幕 ────────┼─→ 成片
-                                                        └─→ 选帧 + 推近 ──┘
-```
 
 ## 工作流
+
+<p align="center">
+  <img alt="koubo-autocut 工作流：原片 → 本地语音识别转写成词表 → Claude 写编辑清单 → 脚本算剪切点 → 再听一遍自检，有出入回去改清单 → BGM 和混音 → 渲染烧字幕 → 成片" src="docs/workflow.png" width="100%">
+</p>
 
 | 步骤 | 做什么 | 产出（`_koubo/` 下） |
 |:--|:--|:--|
 | **0&nbsp;提需求**<br><sub>你</sub> | 原片路径、成片放哪、BGM 用自己的还是合成 | — |
-| **1&nbsp;转写**<br><sub>`transcribe.py`</sub> | 本地识别，带词级时间戳，保留 uh / um | `words.json` |
+| **1&nbsp;转写**<br><sub>`transcribe.py`</sub> | Parakeet TDT 0.6B v2 本地识别（经 sherpa-onnx），带词级时间戳，保留 uh / um | `words.json` |
 | **2&nbsp;编辑清单**<br><sub>Claude</sub> | 决定保留哪些词，写英文字幕和中文翻译 | `edit.json` |
 | **3&nbsp;剪切点**<br><sub>`plan.py`</sub> | 到波形里找词头词尾，对齐到帧；切出人声、生成字幕 | `plan.json` `voice.wav` `subs.ass` |
 | **3.5&nbsp;自检**<br><sub>`check.py`</sub> | 把剪好的人声再识别一遍，对照有没有切掉词、漏剪 uh | 差异表 |
@@ -67,7 +72,7 @@ git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
 
-第一次转写会下载约 480MB 的语音识别模型到 `~/.cache/koubo-autocut/`，之后全程离线。
+第一次转写会下载 Parakeet TDT 0.6B v2（int8 量化版，约 480MB）到 `~/.cache/koubo-autocut/`，之后全程离线。4 分钟的视频在普通 CPU 上十几秒转完。
 
 ## 使用
 
