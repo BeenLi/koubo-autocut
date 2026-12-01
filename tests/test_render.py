@@ -75,4 +75,9 @@ def test_end_to_end_lengths_match(tmp_path):
     dur = {s["codec_type"]: float(s["duration"]) for s in j["streams"]}
     assert (work / "fonts" / "NotoSansSC-Bold.ttf").exists()               # 自带字体被带进工作目录
     assert dur["video"] == pytest.approx(plan["out_seconds"], abs=0.04)
+    # 只换混音：--join-only 可以直接重拼；分块方式变了就必须拒绝，否则会拼出缺段的成片
+    run("render.py", "--work", str(work), "--out", str(out), "--chunk-span", "4", "--join-only")
+    bad = subprocess.run([sys.executable, "render.py", "--work", str(work), "--out", str(out), "--join-only"],
+                         cwd=SCRIPTS, capture_output=True, text=True)
+    assert bad.returncode != 0 and "join-only" in bad.stderr
     assert dur["audio"] == pytest.approx(plan["out_seconds"], abs=0.06)

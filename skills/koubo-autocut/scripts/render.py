@@ -19,7 +19,7 @@ import shlex
 import shutil
 import subprocess
 
-from common import load, need
+from common import load, need, save
 
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
 
@@ -120,11 +120,17 @@ def main():
     if not a.out:
         ap.error("要给 --out")
     ff = need("ffmpeg")
+    stamp = {"chunks": len(cmds), "segments": plan["segments"], "filters": [fg for fg, _ in cmds]}
+    if a.join_only:
+        done = load(f"{a.work}/render.json") if os.path.exists(f"{a.work}/render.json") else None
+        if done != stamp:
+            ap.error("--join-only 只能在画面没变时用：剪切点、字幕时间或分块方式和上次渲染不一样了，去掉它重新渲染")
     for n, (_, args) in enumerate(cmds):
-        if a.join_only and os.path.exists(f"{a.work}/chunk{n:02d}.mp4"):
+        if a.join_only:
             continue
         print(f"渲染第 {n + 1}/{len(cmds)} 块 …", flush=True)
         subprocess.run([ff] + args, check=True, cwd=a.work)
+    save(f"{a.work}/render.json", stamp)
     out = os.path.abspath(a.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     subprocess.run([ff] + join_args(len(cmds), audio, out), check=True, cwd=a.work)
