@@ -93,6 +93,14 @@ def test_ass_time_and_file():
     assert "Dialogue: 0,0:00:00.00,0:00:01.50,EN,,0,0,0,,Hi (there)\\N{\\rZH}你好" in ass
 
 
+def test_default_look_is_the_house_style():
+    """默认字幕样式：思源黑体粗体，英文白色在上，中文暖黄在下。"""
+    from plan import FONT
+    ass = build_ass([cue((0, 0))], [0.0], [1.0], 1080, 1920, FONT, 64, 54, 440)
+    assert "Style: EN,Noto Sans SC,64,&H00FFFFFF," in ass and "Style: ZH,Noto Sans SC,54,&H0082E4FF," in ass
+    assert ",2,70,70,440,1" in ass                                          # 底部居中，离底边 440
+
+
 def test_cut_voice_length_matches_frames_exactly():
     a = np.ones((48000 * 3, 2), np.float32)
     v = cut_voice(a, [[10, 40], [70, 100]], 30, 48000)

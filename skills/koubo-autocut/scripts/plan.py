@@ -206,9 +206,7 @@ def cut_voice(a, fr, fps, sr, fade_s=0.006):
     return np.concatenate(parts)
 
 
-def default_font():
-    # 字体文件随 skill 带在 assets/fonts/，render.py 默认把它交给 libass，所以各平台都用这个家族名
-    return "Noto Sans SC"
+FONT = "Noto Sans SC"      # 思源黑体粗体，字体文件随 skill 放在 assets/fonts/，不依赖系统字体
 
 
 def main():
@@ -220,7 +218,7 @@ def main():
     ap.add_argument("--zoom", type=float, default=1.05, help="每句切换一次的推近倍数，1 关闭")
     ap.add_argument("--zoom-y", type=float, default=0.42, help="推近时画面中心的纵向位置（0 顶 1 底）")
     ap.add_argument("--max-pause", type=float, default=0.45, help="短于它的停顿原样保留")
-    ap.add_argument("--font", default=default_font())
+    ap.add_argument("--font", default=FONT, help="字体家族名；换字体时配合 render.py --fontsdir")
     ap.add_argument("--en-size", type=int)
     ap.add_argument("--zh-size", type=int)
     ap.add_argument("--margin-v", type=int, help="字幕离底边的距离，竖屏默认避开平台按钮区")

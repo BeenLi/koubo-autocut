@@ -41,6 +41,8 @@ def test_commands_seek_to_each_chunk():
     args = cmds[1][1]
     assert args[args.index("-ss") + 1] == "100.00000" and args[args.index("-i") + 1] == "/v/a b.mov"
     assert "setpts='(N/30+3.00000)/TB'" in cmds[1][0]
+    assert args[args.index("-filter_complex") + 1] == cmds[1][0]        # 滤镜内联：新旧 ffmpeg 都认
+    assert "-filter_complex_script" not in args
     assert join_args(2, "mix.m4a", "/o/x.mp4")[-1] == "/o/x.mp4"
 
 
@@ -67,5 +69,6 @@ def test_end_to_end_lengths_match(tmp_path):
     j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-of", "json", "-show_entries", "stream=codec_type,duration,width",
                                    str(out)], capture_output=True, text=True, check=True).stdout)
     dur = {s["codec_type"]: float(s["duration"]) for s in j["streams"]}
+    assert (work / "fonts" / "NotoSansSC-Bold.ttf").exists()               # 自带字体被带进工作目录
     assert dur["video"] == pytest.approx(plan["out_seconds"], abs=0.04)
     assert dur["audio"] == pytest.approx(plan["out_seconds"], abs=0.06)

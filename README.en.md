@@ -107,8 +107,11 @@ A line ending in `. ? !` closes a sentence: it gets a slightly longer breath, an
 | No music | `mix.py --no-music` |
 | Looser / tighter pacing | `plan.py --max-pause 0.7` / `0.3` |
 | No punch-in | `plan.py --zoom 1` |
-| Subtitle size, position, font | `plan.py --en-size 72 --zh-size 60 --margin-v 500 --font "PingFang SC"` |
+| Subtitle size, position | `plan.py --en-size 72 --zh-size 60 --margin-v 500` |
+| Another font | `plan.py --font "PingFang SC"`, plus `render.py --fontsdir <dir>` if it is not a system font |
 | Landscape | Detected automatically, or `plan.py --size 1920x1080` |
+
+Subtitles use the bundled Noto Sans SC Bold ([SIL OFL](skills/koubo-autocut/assets/fonts/OFL.txt)): English in white on top, Chinese in warm yellow below. No system font is needed, so the result looks the same on any machine.
 
 ## Known limits
 

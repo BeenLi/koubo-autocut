@@ -21,17 +21,7 @@ import subprocess
 
 from common import load, need
 
-BUNDLED_FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
-
-
-def stage_fonts(work):
-    """把随 skill 带的字体拷进工作目录的 fonts/，返回相对路径（滤镜里不用处理带空格的绝对路径，--emit 的脚本也能整目录搬走）。"""
-    dst = os.path.join(work, "fonts")
-    os.makedirs(dst, exist_ok=True)
-    for name in os.listdir(BUNDLED_FONTS):
-        if name.lower().endswith((".ttf", ".otf")):
-            shutil.copy2(os.path.join(BUNDLED_FONTS, name), dst)
-    return "fonts"
+FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
 
 
 def chunks_of(fr, fps, span):
@@ -68,7 +58,8 @@ def filtergraph(plan, ks, out_offset, subs="subs.ass", fontsdir=None):
 
 
 def commands(plan, span, crf=20, preset="fast", fontsdir=None):
-    """[(滤镜文本, ffmpeg 参数)]，每块一条；路径都相对工作目录。"""
+    """[(滤镜文本, ffmpeg 参数)]，每块一条；路径都相对工作目录。
+    滤镜直接放在命令行里：新版 ffmpeg（实测 9.0）删掉了 -filter_complex_script，而替代它的 -/filter_complex 旧版本不认。"""
     fr, fps = plan["segments"], plan["fps"]
     starts, acc = [], 0
     for a, b in fr:
@@ -80,7 +71,7 @@ def commands(plan, span, crf=20, preset="fast", fontsdir=None):
         length = (fr[ks[-1]][1] - base) / fps + 0.5
         fg = filtergraph(plan, ks, starts[ks[0]] / fps, fontsdir=fontsdir)
         out.append((fg, ["-y", "-v", "error", "-ss", f"{base / fps:.5f}", "-t", f"{length:.3f}", "-i", plan["src"], "-an",
-                         "-filter_complex_script", f"chunk{n:02d}.txt", "-map", "[v]", "-r", str(fps),
+                         "-filter_complex", fg, "-map", "[v]", "-r", str(fps),
                          "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
                          "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", f"chunk{n:02d}.mp4"]))
     return out
@@ -101,17 +92,20 @@ def main():
     ap.add_argument("--crf", type=int, default=20)
     ap.add_argument("--preset", default="fast")
     ap.add_argument("--src", help="原片换了位置（比如换一台机器渲染）时覆盖 plan.json 里的路径")
-    ap.add_argument("--fontsdir", help="放字体文件的目录；默认用 skill 自带的 Noto Sans SC Bold（拷到工作目录 fonts/）")
+    ap.add_argument("--fontsdir", help="换字体时指向放字体文件的目录；默认用 skill 自带的思源黑体")
     a = ap.parse_args()
     plan = load(f"{a.work}/plan.json")
     if a.src:
         plan["src"] = a.src
-    fontsdir = a.fontsdir or stage_fonts(a.work)
-    cmds = commands(plan, a.chunk_span, a.crf, a.preset, fontsdir)
+    # 字体复制到 W/fonts，滤镜里只写相对路径，避开路径里空格、冒号的转义问题
+    fonts = a.fontsdir or FONTS
+    if os.path.isdir(fonts):
+        os.makedirs(f"{a.work}/fonts", exist_ok=True)
+        for name in os.listdir(fonts):
+            if name.lower().endswith((".ttf", ".otf", ".ttc")):
+                shutil.copy(os.path.join(fonts, name), f"{a.work}/fonts/{name}")
+    cmds = commands(plan, a.chunk_span, a.crf, a.preset, "fonts" if os.path.isdir(f"{a.work}/fonts") else None)
     audio = "mix.m4a" if os.path.exists(f"{a.work}/mix.m4a") else "voice.wav"
-    for n, (fg, _) in enumerate(cmds):
-        with open(f"{a.work}/chunk{n:02d}.txt", "w", encoding="utf-8") as f:
-            f.write(fg)
     with open(f"{a.work}/list.txt", "w") as f:
         f.write("".join(f"file 'chunk{n:02d}.mp4'\n" for n in range(len(cmds))))
     if a.emit:

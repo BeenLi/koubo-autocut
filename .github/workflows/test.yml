@@ -23,3 +23,4 @@ jobs:
           uv run -q --script "$C/scripts/plan.py" --help
           uv run -q --script "$C/scripts/render.py" --help
           test -f "$C/references/pitfalls.md"
+          test -f "$C/assets/fonts/NotoSansSC-Bold.ttf"

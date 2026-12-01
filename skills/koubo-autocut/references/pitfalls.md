@@ -30,13 +30,16 @@
 
 - **推近不能用 `scale` 的逐帧表达式或 `zoompan`**：前者依赖较新的 ffmpeg，后者会抖。现在是分两路各自缩放，用 `overlay=enable=` 按时间切换，旧版 ffmpeg 也能跑。
 - 竖屏字幕离底边 440px（1080×1920 下）：小红书、抖音底部约五分之一是标题和按钮，字幕放太低会被挡住。
-- 字体：默认 `Noto Sans SC` Bold，字体文件随 skill 放在 `assets/fonts/`（SIL OFL），`render.py` 每次把它拷进 `W/fonts/` 交给 libass。
-  不要指望系统里装的那份：macOS 上装的是可变字重版 `NotoSansSC[wght].ttf`，libass 实测找不到它，会悄悄换成别的字体、英文还会多折一行。中文变成方框说明 libass 没找到字体，用 `plan.py --font` 换一个系统里有的，
-  或 `render.py --fontsdir` 指向放字体文件的目录（此时 `--font` 要写字体文件里的家族名）。
+- 字体：默认是 skill 自带的思源黑体粗体（`assets/fonts/NotoSansSC-Bold.ttf`，SIL OFL 许可），不依赖系统装了什么字体，所以在哪台机器上出来的字幕都一样。
+  `render.py` 会把它复制到 `W/fonts/`，滤镜里只写相对路径。换字体：`plan.py --font <家族名>` 加 `render.py --fontsdir <放字体文件的目录>`。
+  中文变成方框说明 `--font` 写的家族名和字体文件里的对不上。
+- 不要指望系统里装的思源黑体：macOS 上装的常是可变字重版 `NotoSansSC[wght].ttf`，libass 实测找不到它，会悄悄换成别的字体，英文还会多折一行。所以字体文件必须随 skill 带着。
 - 原片是 HDR（iPhone 开了 HDR 视频，`color_transfer` 为 `arib-std-b67`）时直接转会发灰。`plan.py` 会提示；目前没有内置色调映射，先导出 SDR 版本再剪。
 
 ## 环境
 
+- **新版 ffmpeg（实测 9.0）删掉了 `-filter_complex_script`**，而替代它的 `-/filter_complex` 旧版本不认。所以滤镜文本直接作为 `-filter_complex` 的参数传进去，新旧版本都能跑。
+
 - 语音识别模型放在 GitHub release 上而不是 Hugging Face，是因为有些环境只能访问 GitHub。
 - 在有单次运行时限的远程 shell 里（比如每条命令最多 3 分钟），用 `render.py --emit --chunk-span 90` 生成脚本逐块跑；后台进程在那种环境里会被杀掉。
-- 路径里有空格和中文没问题：渲染时把工作目录设成 W，滤镜里只出现相对文件名 `subs.ass`，避开了 ffmpeg 滤镜参数的转义。
+- 路径里有空格和中文没问题：渲染时把工作目录设成 W，滤镜里只出现相对文件名 `subs.ass` 和 `fonts`，避开了 ffmpeg 滤镜参数的转义。

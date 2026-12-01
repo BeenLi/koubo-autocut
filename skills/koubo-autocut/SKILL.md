@@ -73,7 +73,10 @@ uv run --script $S/check.py --work W
 「不一样」多数只是两次识别的出入，不用管。改完 edit.json 重跑这两条即可。
 
 `plan.py` 常用参数：`--max-pause 0.45`（短于它的停顿原样保留，调大更松弛、调小更紧凑）、`--zoom 1.05`（1 关闭推近）、
-`--size 1080x1920`、`--font`、`--en-size` `--zh-size`、`--margin-v`（字幕离底边的距离）。
+`--size 1080x1920`、`--en-size` `--zh-size`、`--margin-v`（字幕离底边的距离）。
+
+字幕的默认样式是定好的：思源黑体粗体（字体文件随 skill 自带），英文白色在上、中文暖黄在下，黑色描边，底部居中。
+用户没提就不要改；要换字体见 `references/pitfalls.md`。
 
 ### 第 4–5 步：BGM 和混音
 
@@ -95,7 +98,7 @@ uv run --script $S/render.py --work W --out <成片.mp4>
 ### 第 7 步：交付前检查
 
 - 成片时长应等于 `plan.json` 的 `out_seconds`。
-- `ffmpeg -ss <秒> -i 成片 -frames:v 1 x.jpg` 抽两三帧看一眼字幕：位置、有没有折成三行、中文有没有变成方框（字体问题，见 pitfalls）。
+- `ffmpeg -ss <秒> -i 成片 -frames:v 1 x.jpg` 抽两三帧看一眼字幕：位置、有没有折成三行、中文有没有变成方框（换过字体时才会出现，见 pitfalls）。
 - 你听不到声音：BGM 的质感和音量、个别 uh 有没有剪干净，要请用户自己听。
 
 告诉用户：成片路径、从多长剪到多长、**需要确认的专有名词**、可以调的三样（BGM 音量 / 换曲子、字幕大小位置、推近开关）。

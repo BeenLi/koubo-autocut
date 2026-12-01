@@ -111,8 +111,11 @@ uv run --script $S/render.py --work _koubo --out 成片.mp4
 | 不要音乐 | `mix.py --no-music` |
 | 节奏更松弛 / 更紧凑 | `plan.py --max-pause 0.7` / `0.3` |
 | 不要镜头推近 | `plan.py --zoom 1` |
-| 字幕大小、位置、字体 | `plan.py --en-size 72 --zh-size 60 --margin-v 500 --font "PingFang SC"` |
+| 字幕大小、位置 | `plan.py --en-size 72 --zh-size 60 --margin-v 500` |
+| 换字体 | `plan.py --font "PingFang SC"`，字体不在系统里时加 `render.py --fontsdir <目录>` |
 | 横屏 | 自动识别；也可以 `plan.py --size 1920x1080` |
+
+字幕默认用随 skill 自带的思源黑体粗体（Noto Sans SC Bold，[SIL OFL](skills/koubo-autocut/assets/fonts/OFL.txt)）：英文白色在上，中文暖黄在下。不依赖系统字体，在哪台机器上出来都一样。
 
 ## 已知的限制
 
