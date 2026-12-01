@@ -24,3 +24,11 @@ jobs:
           uv run -q --script "$C/scripts/render.py" --help
           test -f "$C/references/pitfalls.md"
           test -f "$C/assets/fonts/NotoSansSC-Bold.ttf"
+      # Codex 等其他 agent 走同一个安装器：确认也能装上、脚本能跑
+      - name: Install the skill for Codex
+        run: |
+          T=$(mktemp -d) && cd "$T"
+          npx -y skills add "$GITHUB_WORKSPACE" -a codex -y
+          C="$T/.agents/skills/koubo-autocut"
+          test -f "$C/SKILL.md"
+          uv run -q --script "$C/scripts/plan.py" --help

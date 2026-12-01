@@ -19,6 +19,7 @@
   <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-libass-007808?style=flat-square">
   <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
+  <img alt="Codex compatible" src="https://img.shields.io/badge/Codex-compatible-10a37f?style=flat-square">
   <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
 </p>
@@ -81,6 +82,18 @@ npx skills add BeenLi/koubo-autocut -a claude-code
 git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
+
+### 在 Codex 等其他 agent 里使用
+
+这个 skill 不依赖 Claude 独有的能力：`SKILL.md` 是通用的 Agent Skills 格式，脚本是普通的 Python 加 ffmpeg，语音识别在本地。下文说“Claude”的地方，换成你用的 agent 即可。
+
+```bash
+npx skills add BeenLi/koubo-autocut -a codex      # 装到当前项目的 .agents/skills/koubo-autocut
+npx skills add BeenLi/koubo-autocut -a codex -g   # 装到全局
+```
+
+`npx skills add` 还支持 Cursor、Gemini CLI 等，用 `-a` 指定。只有“插件市场”那种装法是 Claude Code 专用的。
+剪哪些词、中文怎么译由模型判断，换一个模型结果会有差别；目前只在 Claude 上完整跑过。
 
 第一次转写会下载 Parakeet TDT 0.6B v2（int8 量化版，约 480MB）到 `~/.cache/koubo-autocut/`，之后全程离线。4 分钟的视频在普通 CPU 上十几秒转完。
 

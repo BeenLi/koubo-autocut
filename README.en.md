@@ -19,6 +19,7 @@
   <img alt="ffmpeg" src="https://img.shields.io/badge/ffmpeg-libass-007808?style=flat-square">
   <img alt="NVIDIA Parakeet TDT 0.6B v2" src="https://img.shields.io/badge/ASR-Parakeet%20TDT%200.6B%20v2-76B900?style=flat-square&logo=nvidia&logoColor=white">
   <img alt="Claude Code skill" src="https://img.shields.io/badge/Claude%20Code-skill-bf4520?style=flat-square">
+  <img alt="Codex compatible" src="https://img.shields.io/badge/Codex-compatible-10a37f?style=flat-square">
   <a href="https://github.com/BeenLi/koubo-autocut/actions/workflows/test.yml"><img alt="test" src="https://img.shields.io/github/actions/workflow/status/BeenLi/koubo-autocut/test.yml?branch=main&style=flat-square&label=test"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-1F6FEB?style=flat-square"></a>
 </p>
@@ -82,6 +83,18 @@ npx skills add BeenLi/koubo-autocut -a claude-code
 git clone https://github.com/BeenLi/koubo-autocut.git
 ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
 ```
+
+### Using it with Codex and other agents
+
+Nothing here depends on Claude specifically: `SKILL.md` is the common Agent Skills format, the scripts are plain Python plus ffmpeg, and speech recognition runs locally. Wherever this README says "Claude", read it as your agent.
+
+```bash
+npx skills add BeenLi/koubo-autocut -a codex      # into .agents/skills/koubo-autocut in the current project
+npx skills add BeenLi/koubo-autocut -a codex -g   # global
+```
+
+`npx skills add` also targets Cursor, Gemini CLI and others via `-a`. Only the plugin-marketplace route is specific to Claude Code.
+Which words to cut and how the Chinese reads are the model's judgment, so results vary by model. So far the full pipeline has only been run with Claude.
 
 The first transcription downloads Parakeet TDT 0.6B v2 (int8-quantized, about 480 MB) to `~/.cache/koubo-autocut/`. After that everything runs offline. A 4-minute video transcribes in well under a minute on an ordinary CPU.
 
