@@ -29,7 +29,17 @@
 
 ## How it works
 
-Most auto-editors look for silence on the **timeline** and delete it. That removes pauses, but not a false start like "to talk… to tell you", because nothing there is silent.
+A talking-head take stumbles in three ways. Take this line as spoken:
+
+> I'm excited **to talk… to** tell you that… *(two seconds of nothing)* **uh** I'm going to start a brand new channel
+
+| Stumble | Where it is above | Can silence detection remove it? |
+|:--|:--|:--|
+| Long pause | the two seconds of nothing | Yes |
+| Filler | "uh" | No, it is a sound |
+| False start | "to talk… to": the speaker began one phrase, switched to "tell", and the first attempt is dead | No, it is ordinary speech |
+
+Most auto-editors look for silence on the **timeline** and delete it, which only handles the first kind. The other two require knowing which words were said.
 
 koubo-autocut decides on **words** instead:
 
