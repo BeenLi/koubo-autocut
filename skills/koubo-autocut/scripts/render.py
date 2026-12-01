@@ -16,9 +16,22 @@ plan.py 切人声用的是同一组帧号，所以两边长度严格相等。
 import argparse
 import os
 import shlex
+import shutil
 import subprocess
 
 from common import load, need
+
+BUNDLED_FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
+
+
+def stage_fonts(work):
+    """把随 skill 带的字体拷进工作目录的 fonts/，返回相对路径（滤镜里不用处理带空格的绝对路径，--emit 的脚本也能整目录搬走）。"""
+    dst = os.path.join(work, "fonts")
+    os.makedirs(dst, exist_ok=True)
+    for name in os.listdir(BUNDLED_FONTS):
+        if name.lower().endswith((".ttf", ".otf")):
+            shutil.copy2(os.path.join(BUNDLED_FONTS, name), dst)
+    return "fonts"
 
 
 def chunks_of(fr, fps, span):
@@ -88,12 +101,13 @@ def main():
     ap.add_argument("--crf", type=int, default=20)
     ap.add_argument("--preset", default="fast")
     ap.add_argument("--src", help="原片换了位置（比如换一台机器渲染）时覆盖 plan.json 里的路径")
-    ap.add_argument("--fontsdir", help="字体不在系统里时，指向放字体文件的目录")
+    ap.add_argument("--fontsdir", help="放字体文件的目录；默认用 skill 自带的 Noto Sans SC Bold（拷到工作目录 fonts/）")
     a = ap.parse_args()
     plan = load(f"{a.work}/plan.json")
     if a.src:
         plan["src"] = a.src
-    cmds = commands(plan, a.chunk_span, a.crf, a.preset, a.fontsdir)
+    fontsdir = a.fontsdir or stage_fonts(a.work)
+    cmds = commands(plan, a.chunk_span, a.crf, a.preset, fontsdir)
     audio = "mix.m4a" if os.path.exists(f"{a.work}/mix.m4a") else "voice.wav"
     for n, (fg, _) in enumerate(cmds):
         with open(f"{a.work}/chunk{n:02d}.txt", "w", encoding="utf-8") as f:

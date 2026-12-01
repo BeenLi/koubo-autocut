@@ -4,7 +4,7 @@
 # ///
 """第 3 步 编辑清单 → 剪切点 + 字幕 + 剪好的人声
 
-用法: uv run --script plan.py <原片> [--work <目录>] [--size 1080x1920] [--zoom 1.05] [--font "PingFang SC"] ...
+用法: uv run --script plan.py <原片> [--work <目录>] [--size 1080x1920] [--zoom 1.05] [--font "Noto Sans SC"] ...
 
 读 W/words.json 和 W/edit.json，写 W/plan.json、W/voice.wav、W/subs.ass。
 edit.json 每一项是一行字幕：{"w": [[6,8],[11,13]], "en": "...", "zh": "..."}，
@@ -207,7 +207,8 @@ def cut_voice(a, fr, fps, sr, fade_s=0.006):
 
 
 def default_font():
-    return "PingFang SC" if sys.platform == "darwin" else "Noto Sans CJK SC"
+    # 字体文件随 skill 带在 assets/fonts/，render.py 默认把它交给 libass，所以各平台都用这个家族名
+    return "Noto Sans SC"
 
 
 def main():

@@ -30,7 +30,8 @@
 
 - **推近不能用 `scale` 的逐帧表达式或 `zoompan`**：前者依赖较新的 ffmpeg，后者会抖。现在是分两路各自缩放，用 `overlay=enable=` 按时间切换，旧版 ffmpeg 也能跑。
 - 竖屏字幕离底边 440px（1080×1920 下）：小红书、抖音底部约五分之一是标题和按钮，字幕放太低会被挡住。
-- 字体：macOS 默认 `PingFang SC`，Linux 默认 `Noto Sans CJK SC`。中文变成方框说明 libass 没找到字体，用 `plan.py --font` 换一个系统里有的，
+- 字体：默认 `Noto Sans SC` Bold，字体文件随 skill 放在 `assets/fonts/`（SIL OFL），`render.py` 每次把它拷进 `W/fonts/` 交给 libass。
+  不要指望系统里装的那份：macOS 上装的是可变字重版 `NotoSansSC[wght].ttf`，libass 实测找不到它，会悄悄换成别的字体、英文还会多折一行。中文变成方框说明 libass 没找到字体，用 `plan.py --font` 换一个系统里有的，
   或 `render.py --fontsdir` 指向放字体文件的目录（此时 `--font` 要写字体文件里的家族名）。
 - 原片是 HDR（iPhone 开了 HDR 视频，`color_transfer` 为 `arib-std-b67`）时直接转会发灰。`plan.py` 会提示；目前没有内置色调映射，先导出 SDR 版本再剪。
 
