@@ -82,13 +82,15 @@ npx skills add BeenLi/koubo-autocut -a codex
 
 # To hack on it: clone, then symlink skills/koubo-autocut into your agent's skills directory
 git clone https://github.com/BeenLi/koubo-autocut.git
-ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
+ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut   # Claude Code
+ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.agents/skills/koubo-autocut   # Codex
 ```
 
-Claude Code users can also use the plugin marketplace: `/plugin marketplace add BeenLi/koubo-autocut`, then `/plugin install koubo-autocut@koubo-autocut`.
+`.claude-plugin/marketplace.json` is for the Claude Code plugin marketplace only: Claude Code users can also run `/plugin marketplace add BeenLi/koubo-autocut`, then `/plugin install koubo-autocut@koubo-autocut`. Codex has no equivalent; use `npx skills add … -a codex` above.
 
 Nothing here depends on one vendor's model: `SKILL.md` is the common Agent Skills format, the scripts are plain Python plus ffmpeg, and speech recognition runs locally.
 Which words to cut and how the Chinese reads are the judgment of the model behind your agent, so results vary by model.
+Run end to end so far: Claude Code (Claude models), and Codex CLI 0.162.1 with gpt-6.1-sol (2026-12-01, a 45-second take from transcription to final render). Other models are untested; on first use, watch the cut and read the subtitles once.
 
 The first transcription downloads Parakeet TDT 0.6B v2 (int8-quantized, about 480 MB) to `~/.cache/koubo-autocut/`. After that everything runs offline. A 4-minute video transcribes in well under a minute on an ordinary CPU.
 

@@ -81,13 +81,15 @@ npx skills add BeenLi/koubo-autocut -a codex
 
 # 想自己改代码：克隆后把 skills/koubo-autocut 软链到你的 agent 的 skills 目录
 git clone https://github.com/BeenLi/koubo-autocut.git
-ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut
+ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.claude/skills/koubo-autocut   # Claude Code
+ln -s "$PWD/koubo-autocut/skills/koubo-autocut" ~/.agents/skills/koubo-autocut   # Codex
 ```
 
-Claude Code 用户也可以走插件市场：`/plugin marketplace add BeenLi/koubo-autocut`，再 `/plugin install koubo-autocut@koubo-autocut`。
+仓库里的 `.claude-plugin/marketplace.json` 是 Claude Code 插件市场专用的：Claude Code 用户也可以 `/plugin marketplace add BeenLi/koubo-autocut`，再 `/plugin install koubo-autocut@koubo-autocut`。Codex 没有这条装法，用上面的 `npx skills add … -a codex`。
 
 这个 skill 不依赖某一家的模型：`SKILL.md` 是通用的 Agent Skills 格式，脚本是普通的 Python 加 ffmpeg，语音识别在本地。
 剪哪些词、中文怎么译由 agent 背后的模型判断，所以换一个模型，剪法和译文会有差别。
+目前实际跑通过的组合：Claude Code（Claude 模型），以及 Codex CLI 0.162.1 + gpt-6.1-sol（2026-12-01，用一段 45 秒原片从转写一路跑到成片）。其他模型没有测过，第一次用时请把成片和字幕都过一遍。
 
 第一次转写会下载 Parakeet TDT 0.6B v2（int8 量化版，约 480MB）到 `~/.cache/koubo-autocut/`，之后全程离线。4 分钟的视频在普通 CPU 上十几秒转完。
 

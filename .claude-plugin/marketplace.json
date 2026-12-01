@@ -4,13 +4,13 @@
     "name": "BeenLi"
   },
   "metadata": {
-    "description": "Claude Code skill that cleans up an English talking-to-camera video: cuts pauses, fillers and false starts, adds soft background music and burned-in English + Chinese subtitles."
+    "description": "Agent skill (installed here as a Claude Code plugin) that cleans up an English talking-to-camera video: cuts pauses, fillers and false starts, adds soft background music and burned-in English + Chinese subtitles."
   },
   "plugins": [
     {
       "name": "koubo-autocut",
       "source": "./",
-      "description": "Transcribe locally with word timestamps, let Claude decide which words to keep and write bilingual subtitles, then derive frame-accurate cuts, voice mix and the final render from that one edit list.",
+      "description": "Transcribe locally with word timestamps, let the agent decide which words to keep and write bilingual subtitles, then derive frame-accurate cuts, voice mix and the final render from that one edit list.",
       "strict": false
     }
   ]
